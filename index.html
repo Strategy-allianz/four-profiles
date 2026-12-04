@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The four profiles</title>
+<style>
+:root{
+  --ink:#122B54; --body:#2B3A55; --muted:#5B6B82; --line:#DDE3EA; --soft:#F6F8FA;
+  --blue:#13A0D3; --mint:#9FE2C0; --yellow:#F2C94C; --green:#5FCD8A;
+  --link:#003781; --warn:#9B3322;
+  --font:"Allianz Neo","Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#fff}
+body{font:15px/1.5 var(--font);color:var(--body);padding:16px}
+h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.comp{max-width:1120px;margin:0 auto}
+
+/* header */
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.head h2{font-size:25px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.head p{font-size:14px;color:var(--muted);margin-top:2px;max-width:60ch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--soft)}
+.seg button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:13.5px;padding:7px 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* ladder bar */
+.ladder{margin:0 0 6px}
+.ends{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.rail{position:relative;height:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;justify-items:center;align-items:center}
+.rail::before{content:"";position:absolute;left:12.5%;right:12.5%;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--mint),var(--yellow),var(--green))}
+.node{position:relative;width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.node[data-p="blue"]{background:var(--blue)}.node[data-p="mint"]{background:var(--mint)}.node[data-p="yellow"]{background:var(--yellow)}.node[data-p="green"]{background:var(--green)}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+.card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s}
+.card.spot{box-shadow:0 0 0 3px var(--ink)}
+.card header{padding:12px 16px;color:var(--ink)}
+.card header h3{font-size:22px;font-weight:700;line-height:1.1}
+.card header span{font-size:12.5px;font-weight:600}
+.c-blue header{background:var(--blue)}.c-mint header{background:var(--mint)}.c-yellow header{background:var(--yellow)}.c-green header{background:var(--green)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px;flex:1}
+.inc{font-size:12px;font-weight:600;color:var(--muted);border:1px dashed #B8C2CE;border-radius:6px;padding:2px 8px;width:max-content}
+.who{font-weight:600;font-size:14px;line-height:1.35;color:var(--ink)}
+.lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.list li{position:relative;padding-left:18px;font-size:13.5px;line-height:1.4;margin-bottom:4px}
+.list li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:5px;border-left:2px solid #1E7F50;border-bottom:2px solid #1E7F50;transform:rotate(-45deg) translateY(-2px)}
+.list li em{font-style:normal;color:#7A5A00;font-weight:600}
+.blk{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);min-height:152px}
+.blk .lbl{color:var(--warn)}
+.blk li{position:relative;padding-left:18px;font-size:13px;line-height:1.4;margin-bottom:3px;color:var(--muted)}
+.blk li::before,.blk li::after{content:"";position:absolute;left:3px;top:.62em;width:9px;height:2px;background:var(--warn);border-radius:1px}
+.blk li::before{transform:rotate(45deg)}.blk li::after{transform:rotate(-45deg)}
+
+/* compare */
+.cmp{display:none}
+.show-cmp .cards,.show-cmp .ladder{display:none}
+.show-cmp .cmp{display:block}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;min-width:230px;z-index:1}
+thead th{padding:0;border-bottom:0}
+thead th:not(:first-child) div{padding:10px 8px;color:var(--ink);font-weight:700;font-size:15px}
+thead th:not(:first-child) small{display:block;font-size:11.5px;font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+tr.grp td{background:var(--soft);text-align:left;font-size:12.5px;font-weight:700;color:var(--ink);padding:6px 10px}
+tr.grp td:first-child{position:static}
+.pill{display:inline-block;min-width:84px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.p-a{background:#E1F5EA;color:#14663D}.p-q{background:#FFF1C7;color:#7A5A00}.p-b{background:#FBE7E3;color:var(--warn)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+
+/* footer strip */
+.strip{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px;padding:12px 16px;border-left:4px solid var(--green);background:#F3FAF6;border-radius:0 10px 10px 0;font-size:14px;color:var(--ink)}
+.btn{display:inline-block;background:var(--green);color:var(--ink);font-weight:700;font-size:13.5px;text-decoration:none;padding:8px 16px;border-radius:8px}
+.btn:hover{background:var(--ink);color:#fff}
+.hint{margin-top:10px;font-size:13.5px;color:var(--muted)}
+
+@media (max-width:960px){
+  .cards{grid-template-columns:1fr 1fr}
+  .ladder{display:none}
+}
+@media (max-width:560px){.cards{grid-template-columns:1fr}.seg{width:100%}.seg button{flex:1}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="comp" id="comp">
+
+  <div class="head">
+    <div>
+      <h2>The four profiles</h2>
+      <p>Each profile includes everything in the one before it. Your SPoC picks the lowest profile that covers all of your work.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Choose a view">
+      <button type="button" id="b-cards" aria-pressed="true">Profiles</button>
+      <button type="button" id="b-cmp" aria-pressed="false">Compare</button>
+    </div>
+  </div>
+
+  <div class="ladder">
+    <div class="ends"><span>Business work</span><span>IT delivery</span></div>
+    <div class="rail">
+      <button class="node" data-p="blue" aria-label="Highlight Blue"></button>
+      <button class="node" data-p="mint" aria-label="Highlight Mint"></button>
+      <button class="node" data-p="yellow" aria-label="Highlight Yellow"></button>
+      <button class="node" data-p="green" aria-label="Highlight Green"></button>
+    </div>
+  </div>
+
+  <div class="cards" id="cards">
+    <article class="card c-blue" id="p-blue">
+      <header><h3>Blue</h3><span>Default</span></header>
+      <div class="body">
+        <div class="who">Business analysts, product owners, requirements engineers</div>
+        <div><span class="lbl">You can</span><ul class="list"><li>Read and analyse code</li><li>Run tests and builds</li><li>Run scripts locally</li></ul></div>
+        <div class="blk"><span class="lbl">Still blocked</span><ul><li>Releases</li><li>Data platforms</li><li>Containers</li><li>Cloud and deployment</li></ul></div>
+      </div>
+    </article>
+    <article class="card c-mint" id="p-mint">
+      <header><h3>Mint</h3><span>Data work</span></header>
+      <div class="body">
+        <span class="inc">Includes Blue</span>
+        <div class="who">Actuaries, data scientists, data engineers</div>
+        <div><span class="lbl">Adds</span><ul class="list"><li>SAS and Snowflake tools</li><li>Python environments (uv, conda)</li><li>Cloud identity and S3 listing</li><li>S3 copy <em>(asks first)</em></li></ul></div>
+        <div class="blk"><span class="lbl">Still blocked</span><ul><li>Releases</li><li>Merging pull requests</li><li>Containers</li><li>Infrastructure and deployment</li></ul></div>
+      </div>
+    </article>
+    <article class="card c-yellow" id="p-yellow">
+      <header><h3>Yellow</h3><span>Team tooling</span></header>
+      <div class="body">
+        <span class="inc">Includes Mint</span>
+        <div class="who">Tech-savvy analysts who maintain team tooling</div>
+        <div><span class="lbl">Adds</span><ul class="list"><li>Tags and releases</li><li>Merging pull requests <em>(asks first)</em></li><li>Editing your own hooks and skills</li></ul></div>
+        <div class="blk"><span class="lbl">Still blocked</span><ul><li>Containers</li><li>Infrastructure and cloud deployment</li><li>CI files</li><li>Remote access</li></ul></div>
+      </div>
+    </article>
+    <article class="card c-green" id="p-green">
+      <header><h3>Green</h3><span>IT delivery</span></header>
+      <div class="body">
+        <span class="inc">Includes Yellow</span>
+        <div class="who">IT developers in delivery squads</div>
+        <div><span class="lbl">Adds <em style="font-style:normal;font-weight:600;color:#7A5A00">(changes ask first)</em></span><ul class="list"><li>Containers and Kubernetes</li><li>Terraform and cloud deployment</li><li>Publishing</li><li>SSH and CI files</li></ul></div>
+        <div class="blk"><span class="lbl">Still blocked</span><ul><li>IAM and key vaults</li><li>Cluster rights</li><li>Force push</li><li>Pushing to main</li></ul></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="cmp" id="cmp">
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th scope="col"><div style="padding:10px;color:var(--muted);font-weight:600;font-size:13px;text-align:left">What can the profile do?</div></th>
+          <th scope="col" style="background:var(--blue)"><div>Blue<small>Default</small></div></th>
+          <th scope="col" style="background:var(--mint)"><div>Mint<small>Data work</small></div></th>
+          <th scope="col" style="background:var(--yellow)"><div>Yellow<small>Team tooling</small></div></th>
+          <th scope="col" style="background:var(--green)"><div>Green<small>IT delivery</small></div></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><span class="pill p-a">Allowed</span> runs without a prompt</span>
+      <span><span class="pill p-q">Asks first</span> you approve each time</span>
+      <span><span class="pill p-b">Blocked</span> not available</span>
+    </div>
+  </div>
+
+  <p class="hint">Not sure which one fits? Ask your SPoC. If in doubt, everyone starts on Blue.</p>
+
+  <div class="strip">
+    <span><b>For every profile:</b> EU-hosted models only, a $100 monthly spend limit, and central rules that local settings can’t override. Never use personal or strictly confidential data with Claude Code.</span>
+    <a class="btn" href="#">Download the command catalog (PDF)</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var A='a',Q='q',B='b';
+  var data=[
+    ['Core work, from Blue'],
+    ['Read and analyse code',A,A,A,A],
+    ['Run tests, builds and scripts locally',A,A,A,A],
+    ['Data work, from Mint'],
+    ['SAS and Snowflake tools',B,A,A,A],
+    ['Python environments (uv, conda)',B,A,A,A],
+    ['Cloud identity and S3 listing',B,A,A,A],
+    ['S3 copy',B,Q,Q,Q],
+    ['Team tooling, from Yellow'],
+    ['Tags and releases',B,B,A,A],
+    ['Merge pull requests',B,B,Q,Q],
+    ['Edit your own hooks and skills',B,B,A,A],
+    ['IT delivery, from Green'],
+    ['Containers and Kubernetes',B,B,B,Q],
+    ['Terraform and cloud deployment',B,B,B,Q],
+    ['Publishing',B,B,B,Q],
+    ['SSH and CI files',B,B,B,Q],
+    ['Blocked for everyone'],
+    ['IAM, key vaults and cluster rights',B,B,B,B],
+    ['Force push and pushing to main',B,B,B,B]
+  ];
+  var label={a:['Allowed','p-a'],q:['Asks first','p-q'],b:['Blocked','p-b']};
+  var html='';
+  data.forEach(function(r){
+    if(r.length===1){html+='<tr class="grp"><td colspan="5">'+r[0]+'</td></tr>';return;}
+    html+='<tr><td>'+r[0]+'</td>';
+    for(var i=1;i<=4;i++){var l=label[r[i]];html+='<td><span class="pill '+l[1]+'">'+l[0]+'</span></td>';}
+    html+='</tr>';
+  });
+  document.getElementById('rows').innerHTML=html;
+
+  var comp=document.getElementById('comp'),bc=document.getElementById('b-cards'),bm=document.getElementById('b-cmp');
+  function view(cmp){
+    comp.classList.toggle('show-cmp',cmp);
+    bc.setAttribute('aria-pressed',String(!cmp));
+    bm.setAttribute('aria-pressed',String(cmp));
+  }
+  bc.onclick=function(){view(false)};
+  bm.onclick=function(){view(true)};
+
+  var nodes=document.querySelectorAll('.node');
+  Array.prototype.forEach.call(nodes,function(n){
+    n.onclick=function(){
+      var id='p-'+n.getAttribute('data-p'),el=document.getElementById(id),on=el.classList.contains('spot');
+      Array.prototype.forEach.call(document.querySelectorAll('.card'),function(c){c.classList.remove('spot')});
+      if(!on){el.classList.add('spot');}
+    };
+  });
+})();
+</script>
+</body>
+</html>
